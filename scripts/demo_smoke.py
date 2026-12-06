@@ -11,7 +11,11 @@ import sys
 
 import httpx
 
-BASE = os.environ.get('DEMO_URL', 'http://127.0.0.1:8099')
+_PORT = os.environ.get('DEMO_PORT', '8099')
+_HOST = os.environ.get('DEMO_HOST')
+BASE = os.environ.get('DEMO_URL') or (f'http://{_HOST}:{_PORT}' if _HOST else None)
+if BASE is None:
+    sys.exit('set DEMO_URL (e.g. http://demo-host:8099) or DEMO_HOST before running the smoke test')
 PROVIDER, MODEL = 'acme', 'demo-model'
 
 

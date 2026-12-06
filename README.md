@@ -18,19 +18,19 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-启动演示服务（需要一个可用的 Redis；默认 `127.0.0.1:6379/0`）：
+启动演示服务（需要一个可用的 Redis；`REDIS_URL` 未设置时连默认实例 `redis://<host>:6379/0`）：
 
 ```bash
 # 环境变量只从进程环境读取，不落盘、不进代码
-export REDIS_URL=redis://127.0.0.1:6379/0
+export REDIS_URL=redis://<host>:6379/0
 export PYTHONPATH=src
-python -m uvicorn gw_circuit.demo.app:app --host 127.0.0.1 --port 8099
+python -m uvicorn gw_circuit.demo.app:app --host <host> --port 8099
 ```
 
 另一个终端里跑冒烟脚本（脚本在 `scripts/demo_smoke.py`，逐条打印真实 HTTP 结果）：
 
 ```bash
-python scripts/demo_smoke.py
+DEMO_URL=http://<host>:8099 python scripts/demo_smoke.py
 ```
 
 本机实跑输出（2026-12-06，原样粘贴）：
@@ -62,6 +62,8 @@ POST call #4 (400)           HTTP 200
 POST call #5 (400)           HTTP 200
   state=closed fail_count=0 (400 must not count)
 ```
+
+`retry_after_ms` 随读取时刻变化，上面是当次实跑的数值；其余字段稳定。
 
 可以看到第 6 次请求在 open 期间没有发往厂商（`vendor_calls` 仍为 5，厂商桩只被调用 5 次），
 直接走备用路由并记 `error_code=CIRCUIT_OPEN`；连续 5 次 400 一次都没有计入失败。
